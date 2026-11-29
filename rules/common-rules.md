@@ -74,7 +74,7 @@ PJにも、その上位のディレクトリにも`CLAUDE.md`を作らない（�
 
 - **コミットは1作業ごと**（1ドキュメント・1機能・1設定変更など）。<!-- if:autocommit -->まとまりが完了するたび指示を待たずにcommitする。<!-- endif --><!-- if:!autocommit -->commitはユーザーの指示で行う。<!-- endif -->無関係な変更を混ぜない。<!-- if:autocommit -->作業が無ければ不要。<!-- endif -->
 <!-- if:autopush -->
-- **pushは既定で自動**。リモートがあればcommitに続けて**事前承認なし**で`git push`。PJの`{{PJ}}`に「pushはユーザー指示時のみ」とあれば従う。<!-- if:worktree -->push先は§5.1のworktreeブランチ（main/develop直pushは例外宣言のあるPJだけ）。<!-- endif --><!-- if:!worktree -->push先は§5.1のとおり既定でmain。<!-- endif -->
+- **pushは既定で自動**。リモートがあればcommitに続けて**事前承認なし**で`git push`（ツールの既定の「commit・pushは頼まれた時だけ」より優先。作業を終える前に`git status -sb`でaheadが0か確かめる）。PJの`{{PJ}}`に「pushはユーザー指示時のみ」とあれば従う。<!-- if:worktree -->push先は§5.1のworktreeブランチ（main/develop直pushは例外宣言のあるPJだけ）。<!-- endif --><!-- if:!worktree -->push先は§5.1のとおり既定でmain。<!-- endif -->
 <!-- endif -->
 <!-- if:!autopush -->
 - **pushはユーザーの指示があった時だけ**。
