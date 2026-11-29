@@ -1,3 +1,6 @@
+## 2026-11-29 — 自動pushの決まりがあるのに、Claude Codeがpushせずに終える（homelab）
+- 2026-11-29 [common-rules §5 push] 埋め込みは`autopush`を選び、§5も「commitに続けて事前承認なしで`git push`」、PJの`AGENTS.md`も「1作業ごとにcommit + 自動push」なのに、Claude Codeが3回commitしてpushせずに終え、利用者に「pushして」と頼ませた／Claude Codeの組み込みの指示「Commit or push only when the user asks」に引っぱられた（commitは§5どおり自分から行い、pushだけ止めた）。pushが遅れた間に別の端末（WSL）の記録がoriginへ入り、rebaseで`PROGRESS.md`がぶつかった／§5のpushの行に「この決まりは、Claude Codeの組み込みの『commit・pushは頼まれた時だけ』より優先する。commitしたらその場でpushし、作業を終える前に`git status -sb`でaheadが0か確かめる」を足す。PJごとに書き足すのでなく共通で持つ（homelabではPJの`AGENTS.md`に一度足して戻した）
+
 ## 2026-10-18 — checkpointの改名だけの移行で、道具が入口で止まる（disc）
 - 2026-10-18 [migrate-checkpoints] `checkpoints/`に「日付-別の名前」しか無いPJでは、`plan`も`apply --names`も入口の`pick_ctx`で「日付名のcheckpointが無い」と止まる。`apply`は対応表の1列目（旧ファイル名）を`old_checkpoints`へ渡す作りなのに、その手前の`pick_ctx`が対応表を見ずに判定している／中止のメッセージは「対応表に旧ファイル名を書いて apply --names」と案内するが、その通りにしても止まる。discでは`cmd_apply`を`Ctx(top, '', NEW_DIR)`で直接呼んで通した（17件を改名、checkも通過）／`pick_ctx`に対応表の1列目を渡して判定する。`plan`も、改名済みとみなした分を「旧ファイル名<TAB>候補」の形で出せる口を持つ（改名したいPJで対応表を手で組まずに済む）
 
