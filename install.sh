@@ -185,14 +185,17 @@ cp "$SRC_DIR/hooks/push-attribution-guard.sh" "$CLAUDE_CONFIG_DIR/hooks/push-att
 cp "$SRC_DIR/hooks/secret-read-guard.py" "$CLAUDE_CONFIG_DIR/hooks/secret-read-guard.py"
 # 待ちのループの関門。別のPJから入れたPCではシンボリックリンクのことがあり、そのままcpすると
 # リンク先（元のPJのファイル）を書き換えるので、先に消してから置く
-rm -f "$CLAUDE_CONFIG_DIR/hooks/wait-loop-guard.py"
+# （pushの管の関門も同じ）
+rm -f "$CLAUDE_CONFIG_DIR/hooks/wait-loop-guard.py" "$CLAUDE_CONFIG_DIR/hooks/push-pipe-guard.py"
 cp "$SRC_DIR/hooks/wait-loop-guard.py" "$CLAUDE_CONFIG_DIR/hooks/wait-loop-guard.py"
+cp "$SRC_DIR/hooks/push-pipe-guard.py" "$CLAUDE_CONFIG_DIR/hooks/push-pipe-guard.py"
 chmod +x "$CLAUDE_CONFIG_DIR/hooks/commit-record-guard.sh" \
          "$CLAUDE_CONFIG_DIR/hooks/commit-record-audit.sh" \
          "$CLAUDE_CONFIG_DIR/hooks/push-record-guard.sh" \
          "$CLAUDE_CONFIG_DIR/hooks/push-attribution-guard.sh" \
          "$CLAUDE_CONFIG_DIR/hooks/secret-read-guard.py" \
-         "$CLAUDE_CONFIG_DIR/hooks/wait-loop-guard.py"
+         "$CLAUDE_CONFIG_DIR/hooks/wait-loop-guard.py" \
+         "$CLAUDE_CONFIG_DIR/hooks/push-pipe-guard.py"
 GUARD_CMD="$CLAUDE_CONFIG_DIR/hooks/commit-record-guard.sh"
 AUDIT_CMD="$CLAUDE_CONFIG_DIR/hooks/commit-record-audit.sh"
 PUSH_CMD="$CLAUDE_CONFIG_DIR/hooks/push-record-guard.sh"
@@ -202,6 +205,8 @@ SECRET_CMD="$CLAUDE_CONFIG_DIR/hooks/secret-read-guard.py"
 SECRET_MATCHER="Bash|Read|Grep"
 # sleepを含む待ちのループを、条件を1回試した印が無ければ止める（別PCからの引継ぎ 2026-12-02。README「hooks/wait-loop-guard.py」）
 WAIT_CMD="$CLAUDE_CONFIG_DIR/hooks/wait-loop-guard.py"
+# pushの出力を管へ通す形を止める（弾かれたpushの後ろで&&が走る。別PCからの引継ぎ 2026-12-02）
+PIPE_CMD="$CLAUDE_CONFIG_DIR/hooks/push-pipe-guard.py"
 SETTINGS="$CLAUDE_CONFIG_DIR/settings.json"
 GUARD_REGISTERED=0
 
@@ -230,6 +235,7 @@ register_record_guard() {
     echo "   PreToolUse  → $ATTR_CMD" >&2
     echo "   PreToolUse  → $SECRET_CMD（matcher は \"$SECRET_MATCHER\"）" >&2
     echo "   PreToolUse  → $WAIT_CMD" >&2
+    echo "   PreToolUse  → $PIPE_CMD" >&2
     echo "   PostToolUse → $AUDIT_CMD" >&2
     echo "   （どちらも matcher は \"Bash\"、timeout 10）" >&2
     return 0
@@ -250,6 +256,8 @@ register_record_guard() {
          "$SETTINGS" >/dev/null 2>&1 ||
      ! jq -e --arg c "$WAIT_CMD" '[.hooks.PreToolUse[]?.hooks[]?.command] | index($c)' \
          "$SETTINGS" >/dev/null 2>&1 ||
+     ! jq -e --arg c "$PIPE_CMD" '[.hooks.PreToolUse[]?.hooks[]?.command] | index($c)' \
+         "$SETTINGS" >/dev/null 2>&1 ||
      ! jq -e --arg c "$AUDIT_CMD" '[.hooks.PostToolUse[]?.hooks[]?.command] | index($c)' \
          "$SETTINGS" >/dev/null 2>&1; then
     echo "※ 記録の関門を有効にするため、$SETTINGS のhooksへ登録します（控え: $SETTINGS.bak）。"
@@ -261,10 +269,11 @@ register_record_guard() {
   register_hook PreToolUse "$ATTR_CMD" && added=1
   register_hook PreToolUse "$SECRET_CMD" "$SECRET_MATCHER" && added=1
   register_hook PreToolUse "$WAIT_CMD" && added=1
+  register_hook PreToolUse "$PIPE_CMD" && added=1
   register_hook PostToolUse "$AUDIT_CMD" && added=1
   if [ "$added" = 1 ]; then
     GUARD_REGISTERED=2
-    echo "  - settings.jsonに記録の関門・AI帰属行の関門・資格情報の関門・待ちのループの関門を登録しました（入口・pushの関門2本・資格情報・待ちのループ=PreToolUse、後追い=PostToolUse）"
+    echo "  - settings.jsonに記録の関門・AI帰属行の関門・資格情報の関門・待ちのループの関門・pushの管の関門を登録しました（入口・pushの関門2本・資格情報・待ちのループ・pushの管=PreToolUse、後追い=PostToolUse）"
   else
     GUARD_REGISTERED=1
   fi
@@ -430,7 +439,7 @@ echo "  - skills/install-rules（共通ルールの導入・更新・PJへの書
 echo "  - skills/audit-prompts（指示の負債の監査）"
 echo "  - hooks/triage-classifier.sh（コピーのみ。有効化は下記 opt-in）"
 if [ "$GUARD_REGISTERED" = 0 ]; then
-  echo "  - hooks/commit-record-guard.sh・commit-record-audit.sh・push-attribution-guard.sh・secret-read-guard.py・wait-loop-guard.py（コピーのみ。登録は上記の案内を参照）"
+  echo "  - hooks/commit-record-guard.sh・commit-record-audit.sh・push-attribution-guard.sh・secret-read-guard.py・wait-loop-guard.py・push-pipe-guard.py（コピーのみ。登録は上記の案内を参照）"
 else
   echo "  - hooks/commit-record-guard.sh（入口の関門。PreToolUse）"
   echo "  - hooks/push-record-guard.sh（**本丸**。pushの関門。PreToolUse）"
@@ -438,6 +447,7 @@ else
   echo "  - hooks/push-attribution-guard.sh（AI帰属行の関門。pushの直前。PreToolUse）"
   echo "  - hooks/secret-read-guard.py（資格情報のファイルを丸ごと出す読み方を止める。PreToolUse。Bash・Read・Grep）"
   echo "  - hooks/wait-loop-guard.py（条件を試さずに入るsleepの待ちのループを止める。PreToolUse）"
+  echo "  - hooks/push-pipe-guard.py（pushの出力を管へ通し、弾かれても後ろが走る形を止める。PreToolUse）"
 fi
 echo "  - tools/check-limits.sh（常時ロード上限の判定。§2 から参照）"
 echo "  - tools/check-record-guard.sh（記録の関門の疎通確認）"

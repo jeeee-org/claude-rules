@@ -15,6 +15,7 @@
 3. 既存PJを開いたら`/migrate-rules`で記録ルールの改訂に揃える（未移行15PJ。モノレポのPJは残り16タスクを`--repo tasks/<name>`で1つずつ）
 
 ## 完了
+- [x] 2026-12-02 pushの出力を管へ通す形（弾かれても`&&`の後ろが走る）を止めるフック`hooks/push-pipe-guard.py`を足した。前処理は待ちのループの関門と同じものを各ファイルに持ち、食い違いを試験で見る → [checkpoint](checkpoints/2026-12-02-pushの管の関門-フックの取り込み.md)
 - [x] 2026-12-02 待ちのループ（sleepを含むuntil・while・for）を、条件を1回試した印が無ければ止めるフック`hooks/wait-loop-guard.py`を足し、`install.sh`で登録するようにした（別のPJからの引継ぎ）。このPCは入れ済み。他PCは`git pull --ff-only && ./install.sh` → [checkpoint](checkpoints/2026-12-02-待ちのループの関門-フックの取り込み.md)
 - [x] 2026-11-29 §5の自動pushを、ツールの既定（commit・pushは頼まれた時だけ）より優先すると書き、終える前にaheadが0か確かめるを足した（homelabでpushせずに終えた件）。このPCの全PJへ書き込み直した → [checkpoint](checkpoints/2026-11-29-自動pushの徹底-ツールの既定より優先.md)
 - [x] 2026-11-25 ブランチの既定をmain直接編集・直pushにし（worktreeはPJに指定がある時だけ）、このPCの34PJをworktree抜きで書き込み直した。discの未push分をpush、myhomeのリモートの記述を直した（slide-kitは対象外） → [checkpoint](checkpoints/2026-11-25-ブランチの既定-main直接に揃える.md)
@@ -36,7 +37,6 @@
 - [x] 2026-09-28 業務の調査PJのループの課題5件を反映（分担の上限は工程ごとの最初の着手を数えない・`start`の返事を見てから工程役・着手前の確かめ`precheck`・測れなかった観点だけ除く・後追いの関門はマージを見ない） → [checkpoint](checkpoints/2026-09-28-問いごとのループの課題5件-上限と着手と後追い.md)
 - [x] 2026-09-28 業務のテストPJのループの改善メモ2件を反映（工程役は成果物にコミットの状態を書かない・`need_file`はこの実行の開始より前の更新なら落とし`begin`で残りを知らせる） → [checkpoint](checkpoints/2026-09-28-ループのひな型の残りものと状態の食い違い-更新時刻とコミットの状態.md)
 - [x] 2026-09-28 AI帰属行が同じ呼び出しのcommit＋push・スクリプトの中のpushで関門をすり抜けた件（別PCの改善メモ）を反映。`attribution`設定で出どころを止め、gitのcommit-msgフックで取り除き、関門は同じ呼び出しの形も見る。このPCの全23PJへフックを置いた → [checkpoint](checkpoints/2026-09-28-帰属行の関門の穴-出どころとgitのフック.md)
-- [x] 2026-09-27 業務のテストPJでループのひな型を試し運転した改善メモを収録し反映（push済みは上流に含まれるかで判定・直列では人待ちの工程を枝に・retroの経過を本線と全体に分ける・サブエージェントのWriteが止める成果物の名前を知らせる・人に上げる前に外の記録を探す） → [checkpoint](checkpoints/2026-09-27-ループのひな型の業務での試し運転の反映-全件.md)
 
 ## 進行中
 (なし)
