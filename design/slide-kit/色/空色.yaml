@@ -1,0 +1,21 @@
+# 色の組：空色。深い青と明るい青。軽やかな紹介・案内の資料に
+# 当て方：node tools/色を当てる.js デザイン/<デザイン>.yaml 色/空色.yaml <出力.yaml>
+# 良い・注意・悪い・灰・字の色は持たない（デザインの値のまま）
+name: 空色
+colors:
+  base: "0B2E4A"
+  accent: "0277BD"
+  accent_light: "74B4DB"
+  accent_pale: "E6F1F8"
+  on_dark_sub: "C9D1D7"
+  categories:
+    - { color: "0277BD", pale: "E6F1F8" }
+    - { color: "8E44AD", pale: "F4ECF7" }
+    - { color: "5D6D7E", pale: "EEF0F2" }
+  heatmap_steps:
+    - [0, "F2F8FC"]
+    - [10, "CCE4F2"]
+    - [20, "9AC9E5"]
+    - [30, "3592CA"]
+    - [38, "026DAE"]
+  heatmap_white_from: 30

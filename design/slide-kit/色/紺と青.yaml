@@ -1,0 +1,21 @@
+# 色の組：紺と青。標準のデザインの色。紺の地と青の強調。迷ったらこれ
+# 当て方：node tools/色を当てる.js デザイン/<デザイン>.yaml 色/紺と青.yaml <出力.yaml>
+# 良い・注意・悪い・灰・字の色は持たない（デザインの値のまま）
+name: 紺と青
+colors:
+  base: "1B2A4A"
+  accent: "2E86C1"
+  accent_light: "85C1E9"
+  accent_pale: "EAF3FA"
+  on_dark_sub: "C9D3DD"
+  categories:
+    - { color: "2E86C1", pale: "EAF3FA" }
+    - { color: "8E44AD", pale: "F4ECF7" }
+    - { color: "5D6D7E", pale: "EEF0F2" }
+  heatmap_steps:
+    - [0, "F4F8FB"]
+    - [10, "D4E6F4"]
+    - [20, "A9CDE9"]
+    - [30, "5DA5D9"]
+    - [38, "1F6FA8"]
+  heatmap_white_from: 30

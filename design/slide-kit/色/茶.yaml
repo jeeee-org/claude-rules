@@ -1,0 +1,21 @@
+# 色の組：茶。黒に近い灰と茶。落ち着いた・格式のある資料に
+# 当て方：node tools/色を当てる.js デザイン/<デザイン>.yaml 色/茶.yaml <出力.yaml>
+# 良い・注意・悪い・灰・字の色は持たない（デザインの値のまま）
+name: 茶
+colors:
+  base: "262626"
+  accent: "9C6B30"
+  accent_light: "C9AE8D"
+  accent_pale: "F5F0EA"
+  on_dark_sub: "CFCFCF"
+  categories:
+    - { color: "9C6B30", pale: "F5F0EA" }
+    - { color: "8E44AD", pale: "F4ECF7" }
+    - { color: "5D6D7E", pale: "EEF0F2" }
+  heatmap_steps:
+    - [0, "FAF8F5"]
+    - [10, "EBE1D6"]
+    - [20, "D7C4AC"]
+    - [30, "B08959"]
+    - [38, "885E2A"]
+  heatmap_white_from: 30

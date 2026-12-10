@@ -1,0 +1,21 @@
+# 色の組：えんじ。深いえんじ。重みのある経営・方針の資料に
+# 当て方：node tools/色を当てる.js デザイン/<デザイン>.yaml 色/えんじ.yaml <出力.yaml>
+# 良い・注意・悪い・灰・字の色は持たない（デザインの値のまま）
+name: えんじ
+colors:
+  base: "3A1622"
+  accent: "A3324F"
+  accent_light: "CC8E9E"
+  accent_pale: "F6EBED"
+  on_dark_sub: "D4CCCE"
+  categories:
+    - { color: "A3324F", pale: "F6EBED" }
+    - { color: "2E86C1", pale: "EAF3F9" }
+    - { color: "5D6D7E", pale: "EEF0F2" }
+  heatmap_steps:
+    - [0, "FAF5F6"]
+    - [10, "EDD6DC"]
+    - [20, "DAADB9"]
+    - [30, "B55B72"]
+    - [38, "A3324F"]
+  heatmap_white_from: 30

@@ -1,0 +1,21 @@
+# 色の組：藍。深い藍と青紫。堅めの報告・提案に
+# 当て方：node tools/色を当てる.js デザイン/<デザイン>.yaml 色/藍.yaml <出力.yaml>
+# 良い・注意・悪い・灰・字の色は持たない（デザインの値のまま）
+name: 藍
+colors:
+  base: "1A1F4B"
+  accent: "3949AB"
+  accent_light: "929BD1"
+  accent_pale: "EBEDF7"
+  on_dark_sub: "CDCED7"
+  categories:
+    - { color: "3949AB", pale: "EBEDF7" }
+    - { color: "0F8B8D", pale: "E7F3F4" }
+    - { color: "5D6D7E", pale: "EEF0F2" }
+  heatmap_steps:
+    - [0, "F5F6FB"]
+    - [10, "D7DBEE"]
+    - [20, "B0B6DD"]
+    - [30, "616DBC"]
+    - [38, "3949AB"]
+  heatmap_white_from: 30

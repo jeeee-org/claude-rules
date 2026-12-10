@@ -1,0 +1,21 @@
+# 色の組：青緑。濃い灰と青緑。すっきりした技術・データの資料に
+# 当て方：node tools/色を当てる.js デザイン/<デザイン>.yaml 色/青緑.yaml <出力.yaml>
+# 良い・注意・悪い・灰・字の色は持たない（デザインの値のまま）
+name: 青緑
+colors:
+  base: "2F3A45"
+  accent: "0F8B8D"
+  accent_light: "7BBFC0"
+  accent_pale: "E7F3F4"
+  on_dark_sub: "D1D4D6"
+  categories:
+    - { color: "0F8B8D", pale: "E7F3F4" }
+    - { color: "8E44AD", pale: "F4ECF7" }
+    - { color: "5D6D7E", pale: "EEF0F2" }
+  heatmap_steps:
+    - [0, "F3F9F9"]
+    - [10, "CFE8E8"]
+    - [20, "9FD1D1"]
+    - [30, "3FA2A4"]
+    - [38, "0D7476"]
+  heatmap_white_from: 30

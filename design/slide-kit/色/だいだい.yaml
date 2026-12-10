@@ -1,0 +1,21 @@
+# 色の組：だいだい。濃い灰とだいだい。親しみのある・社内向けの資料に
+# 当て方：node tools/色を当てる.js デザイン/<デザイン>.yaml 色/だいだい.yaml <出力.yaml>
+# 良い・注意・悪い・灰・字の色は持たない（デザインの値のまま）
+name: だいだい
+colors:
+  base: "3A3A4A"
+  accent: "D86523"
+  accent_light: "E07A3F"
+  accent_pale: "FBF0E9"
+  on_dark_sub: "D4D4D7"
+  categories:
+    - { color: "D86523", pale: "FBF0E9" }
+    - { color: "8E44AD", pale: "F4ECF7" }
+    - { color: "5D6D7E", pale: "EEF0F2" }
+  heatmap_steps:
+    - [0, "FDF7F4"]
+    - [10, "F7E0D3"]
+    - [20, "EFC1A7"]
+    - [30, "E0844F"]
+    - [38, "A84E1B"]
+  heatmap_white_from: 30

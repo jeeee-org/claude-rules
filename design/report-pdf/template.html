@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>（資料の題）</title>
+<style>
+@page { size: 1280px 720px; margin: 0; }
+  :root {
+    --ink: #1f2328; --sub: #6b7076; --faint: #9aa0a6; --line: #dcdcd6;
+    --panel: #f1f0ea; --head: #efeee8; --teal: #1d6b5c; --teal-bg: #dcefe8;
+    --pink: #f6e6ee; --pink-line: #b0527e; --sand: #f6efd6; --sand-line: #a8862a;
+    --ok: #2e7d6b; --warn: #b7860b; --bad: #c2453b;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #fff; color: var(--ink);
+    font-family: "Noto Sans CJK JP", "Noto Sans JP", sans-serif; }
+  .slide { width: 1280px; height: 720px; padding: 52px 60px 40px; position: relative;
+    page-break-after: always; overflow: hidden; }
+  h1 { font-size: 30px; margin: 0 0 22px; font-weight: 700; }
+  .lead { font-size: 21px; line-height: 1.65; color: var(--sub); margin: 0 0 22px; }
+  .lead b { color: var(--ink); }
+  .note { position: absolute; left: 60px; right: 60px; bottom: 26px; font-size: 12.5px; color: var(--faint); line-height: 1.6; }
+  .badge { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; height: 24px;
+    padding: 0 6px; border-radius: 5px; background: var(--teal); color: #fff; font-size: 14px; font-weight: 700; margin-right: 6px; }
+  .mk { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 5px;
+    font-size: 13px; font-weight: 700; margin-right: 6px; border: 1.5px solid; vertical-align: 2px; }
+  .mk.ok { color: var(--ok); border-color: var(--ok); background: #e3f2ec; }
+  .mk.warn { color: var(--warn); border-color: var(--warn); background: #fbf3dc; }
+  .mk.bad { color: var(--bad); border-color: var(--bad); background: #fbe7e4; }
+  .mk.na { color: var(--sub); border-color: var(--faint); background: #f3f3f1; }
+
+  /* 流れ図 */
+  .panel { background: var(--panel); border: 1px solid #e4e3dc; border-radius: 10px; padding: 26px 30px; }
+  .flow { display: grid; align-items: center; }
+  .box { background: #fff; border: 1.5px solid #d6d5cf; border-radius: 10px; padding: 14px 16px; text-align: center; font-size: 17px; font-weight: 700; }
+  .box small { display: block; font-weight: 400; font-size: 13px; color: var(--sub); margin-top: 4px; }
+  .box.judge { background: var(--pink); border: 2px dashed var(--pink-line); }
+  .box.data { background: var(--sand); border-color: var(--sand-line); }
+  .box.cloud { background: #e6eef8; border-color: #4f78b0; }
+  .box.local { background: #f8e8df; border-color: #b8653a; }
+  .arrow { text-align: center; color: #5f6368; font-size: 26px; line-height: 1; }
+  .alabel { font-size: 13px; color: var(--teal); font-weight: 700; text-align: center; }
+
+  /* 表 */
+  table { border-collapse: collapse; width: 100%; font-size: 16px; }
+  th { background: var(--head); text-align: left; font-weight: 700; padding: 10px 14px; border-bottom: 1px solid var(--line); font-size: 15px; }
+  td { padding: 11px 14px; border-bottom: 1px solid var(--line); vertical-align: top; line-height: 1.5; }
+  td.k { font-weight: 700; white-space: nowrap; }
+  td .big { font-size: 22px; font-weight: 700; }
+  td .s { font-size: 13px; color: var(--sub); }
+  td.best { background: var(--teal-bg); box-shadow: inset 4px 0 0 var(--teal); }
+  td.dim, th.dim { color: var(--sub); }
+
+  /* 横棒 */
+  .bars { display: grid; grid-template-columns: 200px 1fr 70px; row-gap: 12px; column-gap: 14px; align-items: center; font-size: 16px; }
+  .bar { height: 22px; border-radius: 0 4px 4px 0; background: var(--teal); }
+  .bar.light { background: #9cc8bb; }
+  .val { font-weight: 700; }
+</style>
+</head>
+<body>
+
+<!-- 型の見本。ページ（section.slide）ごとに、見出し・太字の結論1文（.lead）・図か表を1つ・下の小さい字（.note）。
+     使わないページは消し、要るページは写して足す。1ページは1280×720で、はみ出すと次のページへ流れずに切れる。 -->
+
+<!-- 1 概要：何を確かめたかと流れ図 -->
+<section class="slide">
+  <h1>概要</h1>
+  <p class="lead">〇〇を、<b>△△で</b>確かめた。<b>結論の要だけ黒の太字</b>にし、残りは灰色の地の文。</p>
+  <div class="panel">
+    <div class="flow" style="grid-template-columns: 1fr 60px 1.4fr 60px 1fr;">
+      <div class="box">入り口<small>補足の小さい字</small></div>
+      <div class="arrow">→</div>
+      <div class="box judge">確かめる物<small>破線の枠＝今回の主役</small></div>
+      <div class="arrow">→</div>
+      <div class="box data">データ<small>砂色＝データ・材料</small></div>
+    </div>
+  </div>
+  <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 26px; margin-top: 24px; font-size: 16.5px; line-height: 1.7;">
+    <div><b>試した物</b><br>A・B・C</div>
+    <div><b>測り方</b><br><span class="badge">1</span>手順1　<span class="badge">2</span>手順2</div>
+  </div>
+  <div class="note">言葉の定義・データの出どころは、ここに小さく。</div>
+</section>
+
+<!-- 2 前提：比べる相手と揃えた所・揃わない所 -->
+<section class="slide">
+  <h1>前提：〇〇と、数え方が違う所</h1>
+  <p class="lead">同じ所は<b>□□</b>。違うのは<b>××</b>。</p>
+  <table>
+    <tr><th style="width:14%">項目</th><th style="width:35%">相手（誰の・いつの）</th><th style="width:35%">今回</th><th>揃っているか</th></tr>
+    <tr><td class="k">データ</td><td>…</td><td>…</td><td><span class="mk ok">○</span></td></tr>
+    <tr><td class="k">出し方</td><td>…</td><td>…</td><td><span class="mk warn">×</span>作りが違う</td></tr>
+    <tr><td class="k">回数</td><td>…</td><td>…</td><td><span class="mk na">−</span></td></tr>
+  </table>
+  <div class="note"><span class="mk ok">○</span>揃えた　<span class="mk warn">×</span>揃わない　<span class="mk na">−</span>揃える物が無い</div>
+</section>
+
+<!-- 3 結果のまとめ：行＝見るもの、列＝候補。推す列に td.best、参考の列は .dim -->
+<section class="slide">
+  <h1>結果のまとめ</h1>
+  <p class="lead">使えそうなのは<b>Aだけ</b>。<b>弱い所を1つ</b>、数字つきで。</p>
+  <table>
+    <tr><th style="width:17%">（何で測ったか）</th><th>A</th><th>B</th><th class="dim">相手（参考）</th></tr>
+    <tr><td class="k">見るもの1</td>
+      <td class="best"><span class="mk ok">○</span><span class="big">1.0%</span><br><span class="s">分子／分母</span></td>
+      <td><span class="mk bad">×</span><span class="big">5.0%</span></td>
+      <td class="dim"><span class="big">0.5%</span></td></tr>
+    <tr><td class="k">見るもの2</td>
+      <td class="best"><span class="mk warn">△</span><span class="big">20%</span></td>
+      <td><span class="mk bad">×</span><span class="big">40%</span></td>
+      <td class="dim"><span class="big">7%</span></td></tr>
+  </table>
+  <div class="note">値の出どころ・数え方の違い。<span class="mk ok">○</span>使える　<span class="mk warn">△</span>足りない所がある　<span class="mk bad">×</span>このままでは足りない</div>
+</section>
+
+<!-- 4 掘り下げ：内訳の横棒（1色。要の1本だけ濃く）と、右に次の手 -->
+<section class="slide">
+  <h1>〇〇の中身：半分は「□□」</h1>
+  <p class="lead">48件のうち<b>22件は□□</b>。</p>
+  <div style="display:grid; grid-template-columns: 1.15fr 1fr; gap: 40px;">
+    <div>
+      <div style="font-size:14px; color:var(--sub); margin-bottom:12px;">何の内訳か（条件）</div>
+      <div class="bars">
+        <div>□□</div><div><div class="bar" style="width:100%"></div></div><div class="val">22件</div>
+        <div>△△</div><div><div class="bar light" style="width:40.9%"></div></div><div class="val">9件</div>
+        <div>そのほか</div><div><div class="bar light" style="width:22.7%"></div></div><div class="val">5件</div>
+      </div>
+    </div>
+    <div class="panel" style="padding:22px 26px;">
+      <div style="font-weight:700; font-size:17px; margin-bottom:12px;">次の手（未測定）</div>
+      <div style="font-size:15.5px; line-height:1.75;"><span class="badge">1</span>手1<br><span class="badge">2</span>手2</div>
+    </div>
+  </div>
+  <div class="note">横棒の幅は、一番大きい値を100%にした割合で書く。</div>
+</section>
+
+</body>
+</html>

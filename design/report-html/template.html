@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>題</title>
+<style>
+/* ===== 型（ここは書き換えない。ページごとの並べ方は下の「このページだけ」に足す） ===== */
+:root{
+  --bg:#f4f5f9;--surface:#fff;--surface-2:#eef0f7;--ink:#1b1d2b;
+  --soft:#60657c;--faint:#8b8fa3;--line:#d9dce7;--accent:#37409c;--accent-soft:#e5e7f8;
+  --note:#1d5fc4;--note-soft:#e3ecfb;--good:#0e7a86;--good-soft:#dcf1f3;--ok:#2f7a4f;--ok-soft:#ddefe3;
+  --wait:#9c5f1f;--wait-soft:#f3e6d6;--bad:#8a2e3b;--bad-soft:#f4e0e3;
+  --s1:#37409c;--s2:#6f78cf;--s3:#a9afe6;
+  --font:"Hiragino Sans","Yu Gothic","Noto Sans CJK JP","Noto Sans JP","Segoe UI",system-ui,sans-serif;
+  --display:"Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP","Noto Serif JP",Georgia,serif;
+  --mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.7}
+main{max-width:1100px;margin:auto;padding:52px 22px 80px}
+p{margin:0 0 .6rem}
+code{font-family:var(--mono);font-size:.86em}
+
+/* 頭 */
+header{margin-bottom:2.6rem}
+.kicker{color:var(--accent);font:700 .78rem var(--mono);letter-spacing:.08em}
+h1,h2{font-family:var(--display);margin-top:0}
+h1{font-size:clamp(1.8rem,4vw,2.5rem);line-height:1.25;margin:.2rem 0 .6rem}
+.subt{color:var(--soft);font-size:1rem;margin:0}
+.fine{color:var(--faint);font-size:.75rem;margin:.4rem 0 0}
+
+/* 章・節 */
+section{margin:0 0 3.6rem}
+h2{font-size:clamp(1.45rem,2.8vw,1.9rem);margin:0 0 .9rem}
+h3{margin:2rem 0 .8rem;padding-left:.6rem;border-left:4px solid var(--accent);font-size:1.06rem;font-weight:800}
+h2+h3,h2+.lead+h3{margin-top:1.2rem}
+.lead{color:var(--soft);font-size:.9rem;margin:0 0 .8rem}
+.sec{margin-bottom:2rem}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,2.6vw,24px);box-shadow:0 8px 28px rgba(30,35,70,.04)}
+.panel>:first-child{margin-top:0}
+.panel>:last-child{margin-bottom:0}
+.panel+.panel{margin-top:1rem}
+
+/* 結論の箱：章や図の頭に置く。見出し1文＋根拠の箇条 */
+.point{border-left:4px solid var(--note);background:var(--note-soft);border-radius:0 9px 9px 0;padding:.8rem 1rem;margin:0 0 1.1rem}
+.point .t{font-weight:800;font-size:1.02rem}
+.point ul{margin:.35rem 0 0;padding-left:1.3rem;color:var(--soft);font-size:.9rem}
+.point .then{margin:.5rem 0 0;padding-top:.5rem;border-top:1px dashed rgba(29,95,196,.35);font-weight:800}
+.ar{color:var(--note);font-weight:800;margin:0 .3rem}
+/* 大きな結論（ページに1つまで） */
+.verdict{background:var(--accent);color:#fff;border-radius:12px;padding:1rem 1.4rem;text-align:center;font-weight:800;font-size:1.08rem;line-height:1.75;margin:0 0 1.1rem}
+/* 方針・次の手（枠だけ） */
+.policy{border:2px solid var(--accent);background:var(--accent-soft);color:var(--accent);border-radius:12px;padding:.9rem 1.3rem;text-align:center;font-weight:700;margin:0 0 1.1rem}
+.down{text-align:center;color:var(--soft);font-size:1.2rem;line-height:1;margin:.2rem 0 .5rem}
+
+/* 考察の行：何を変えたか → 分かったこと */
+.finds{display:grid;gap:.55rem;margin:0 0 .6rem}
+.find{display:grid;grid-template-columns:1fr auto auto;gap:.8rem;align-items:center;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:9px;padding:.6rem .9rem}
+.find .what{font-weight:700;font-size:.92rem}
+.find .what .chip{display:block;width:max-content;margin-bottom:.15rem}
+.find .to{color:var(--faint)}
+.find .res{background:var(--accent-soft);color:var(--accent);font-weight:800;font-size:.86rem;border-radius:7px;padding:.35rem .9rem}
+.find.good{border-left-color:var(--ok)} .find.good .res{background:var(--ok-soft);color:var(--ok)}
+.find.bad{border-left-color:var(--bad)} .find.bad .res{background:var(--bad-soft);color:var(--bad)}
+
+/* 小さな札 */
+.chip{display:inline-block;font:800 .7rem var(--mono);border-radius:999px;padding:.1rem .6rem;color:#fff;background:var(--accent);vertical-align:1px}
+.chip.good{background:var(--ok)} .chip.bad{background:var(--bad)} .chip.wait{background:var(--wait)} .chip.soft{background:var(--surface-2);color:var(--soft)}
+.badge{display:inline-block;font:800 .7rem var(--mono);border-radius:999px;padding:.12rem .55rem;margin-right:.3rem;vertical-align:1px;color:var(--accent);background:var(--accent-soft)}
+.badge.ok{color:var(--ok);background:var(--ok-soft)} .badge.wait{color:var(--wait);background:var(--wait-soft)} .badge.bad{color:var(--bad);background:var(--bad-soft)}
+
+/* 用語：左に札、右に説明 */
+.terms{display:grid;grid-template-columns:max-content 1fr;gap:.45rem .9rem;align-items:baseline;font-size:.9rem;color:var(--soft);margin:0 0 1rem}
+.terms dt{background:var(--accent-soft);color:var(--accent);font-weight:800;font-size:.8rem;border-radius:5px;padding:.15rem .8rem;text-align:center}
+.terms dd{margin:0}
+.terms b{color:var(--ink)}
+
+/* 流れ図：箱を横に並べ、間に矢印。.hl＝主役、.dash＝今回は触らない所 */
+.flow{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:30px;align-items:stretch;margin:.4rem 0}
+.flow .box{position:relative;border:1px solid var(--line);border-radius:10px;padding:.75rem .85rem;background:var(--surface-2);font-size:.9rem}
+.flow .box b{display:block}
+.flow .box small{display:block;color:var(--soft);font-size:.76rem;line-height:1.5;margin-top:.15rem}
+.flow .box .big{font-family:var(--display);color:var(--accent);font-size:1.4rem;font-weight:700}
+.flow .box:not(:last-child)::after{content:"→";position:absolute;right:-24px;top:50%;transform:translateY(-50%);color:var(--soft);font-size:1.2rem}
+.flow .box.hl{border:2px solid var(--accent);background:var(--accent-soft)}
+.flow .box.dash{border-style:dashed;background:var(--surface);color:var(--soft)}
+.flow .box.good{border-color:var(--good);background:var(--good-soft)}
+
+/* カード：並べて見せる項目 */
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.7rem;margin:0 0 1.2rem}
+.card{border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:9px;padding:.8rem .9rem;background:var(--accent-soft)}
+.card .n{font:800 .72rem var(--mono);color:var(--accent);letter-spacing:.04em}
+.card .t{font-weight:800}
+.card .s{font-size:.84rem;color:var(--soft);margin-top:.15rem}
+.card.off{border-left-style:dashed;border-left-color:var(--line);background:var(--surface-2);color:var(--soft)}
+
+/* 横棒（HTMLだけで描く）。凡例 → 行（名前・棒）。棒の幅は style="--v:45" と、目盛りの最大を行の親の style="--max:126" で */
+.legend{display:flex;flex-wrap:wrap;gap:.3rem 1rem;color:var(--soft);font-size:.8rem;margin:0 0 .6rem}
+.legend span::before{content:"";display:inline-block;width:12px;height:9px;border-radius:2px;margin-right:.35rem;background:var(--c,var(--s1))}
+.legend .sep{color:var(--faint)} .legend .sep::before{display:none}
+.bars{--max:100;display:grid;gap:.35rem}
+.bars .row{display:grid;grid-template-columns:220px 1fr;gap:1rem;align-items:center;padding:.55rem .6rem;border-radius:8px}
+.bars .row.hl{background:var(--accent-soft)}
+.bars .name{font-weight:800;font-size:.9rem}
+.bars .row.hl .name{color:var(--accent)}
+.bars .name small{display:block;font-weight:400;color:var(--soft);font-size:.74rem}
+.bars .vals{display:grid;gap:3px}
+.bar{display:flex;align-items:center;gap:.4rem;font:800 .74rem var(--mono)}
+.bar i{display:block;height:12px;border-radius:0 3px 3px 0;width:calc(var(--v) / var(--max) * 88%);background:var(--c,var(--s1))}
+.c1{--c:var(--s1)} .c2{--c:var(--s2)} .c3{--c:var(--s3)} .cg{--c:var(--good)} .cb{--c:var(--bad)} .cw{--c:var(--wait)}
+/* 内訳の帯（全体を割って見せる） */
+.split{display:flex;border-radius:6px;overflow:hidden;font-weight:800;font-size:.82rem;color:#fff}
+.split span{padding:.35rem .7rem;flex:var(--v) 1 0;background:var(--c,var(--s1));white-space:nowrap;overflow:hidden}
+
+/* 表 */
+table.t{width:100%;border-collapse:collapse;font-size:.88rem;background:var(--surface)}
+table.t th,table.t td{border:1px solid var(--line);padding:.5rem .7rem;vertical-align:top;text-align:left}
+table.t th{background:var(--surface-2);color:var(--soft);font-size:.8rem;font-weight:800}
+table.t td.num{text-align:right;font-family:var(--mono);font-weight:700;white-space:nowrap}
+table.t td.k{font-weight:800;white-space:nowrap;width:1%}
+table.t td.best{background:var(--ok-soft);color:var(--ok);font-weight:800}
+table.t td.dim{color:var(--faint)}
+table.t td small{display:block;color:var(--soft);font-size:.75rem}
+table.t code{overflow-wrap:anywhere}
+.mk{font-weight:800} .mk.ok{color:var(--ok)} .mk.warn{color:var(--wait)} .mk.bad{color:var(--bad)}
+
+/* 前と後の文（例を見せる） */
+.ex{display:grid;grid-template-columns:4.5rem 1fr;gap:.25rem .6rem;font-size:.88rem;align-items:baseline}
+.ex .l{font-size:.72rem;font-weight:800;color:var(--soft)}
+.ex mark{background:var(--wait-soft);border-bottom:2px solid var(--wait);padding:0 .15rem}
+.ex mark.good{background:var(--good-soft);border-bottom-color:var(--good)}
+
+/* 開け閉めする詳細 */
+details.more{margin:.6rem 0}
+details.more>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:.5rem;font-weight:800;padding-left:.6rem;border-left:4px solid var(--accent)}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary::after{content:"▶ 開く";font:800 .68rem var(--mono);color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:.05rem .55rem}
+details.more[open]>summary::after{content:"▼ 閉じる"}
+details.more>.panel{margin-top:.7rem}
+
+/* 下の小さい字 */
+.note{margin-top:1rem;border-left:4px solid var(--accent);background:var(--accent-soft);padding:.6rem .85rem;border-radius:0 7px 7px 0;font-size:.85rem;color:var(--soft)}
+ul.fine{padding-left:1.1rem;margin:.8rem 0 0}
+.figcap{color:var(--soft);font-size:.8rem;font-weight:800;margin:1.2rem 0 .5rem}
+
+@media screen and (max-width:760px){
+  .cards{grid-template-columns:1fr}
+  table.t{display:block;overflow-x:auto}
+  .flow{grid-auto-flow:row;gap:26px}
+  .flow .box:not(:last-child)::after{content:"↓";right:auto;left:50%;top:auto;bottom:-24px;transform:translateX(-50%)}
+  .bars .row{grid-template-columns:1fr;gap:.3rem}
+  .find{grid-template-columns:1fr}.find .to{display:none}
+}
+/* 印刷：A4縦。章（section）ごとに改ページし、箱の途中では切らない */
+@page{size:A4 portrait;margin:12mm 11mm}
+@media print{
+  body{background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact;font-size:13px}
+  main{max-width:none;padding:0}
+  section{margin:0 0 1.6rem}
+  section+section{break-before:page}
+  section.intro+section{break-before:auto}
+  .panel{box-shadow:none}
+  .sec,.panel>*,.point,.verdict,.policy,.find,.card,.bars .row,table,tr{break-inside:avoid}
+  h2,h3{break-after:avoid}
+  details.more>summary::after{display:none}
+  details.more::details-content{content-visibility:visible;display:block}
+}
+/* ===== このページだけ（並べ方の微調整だけ。色や字の大きさは型に任せる） ===== */
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <div class="kicker">テーマ名 ／ 何の報告か</div>
+  <h1>題（何が分かったかが伝わる名前）</h1>
+  <p class="subt">この資料で何を判断できるかを1文で。</p>
+  <p class="fine">※時点：いつの、どの条件の結果か（例：2026-12-09時点、各3回の結果）。</p>
+</header>
+
+<section class="intro">
+  <h2>背景・目的</h2>
+  <div class="panel">
+    <ol>
+      <li>何を確かめたいか（読み手の言葉で）</li>
+      <li>なぜ確かめるか</li>
+    </ol>
+  </div>
+</section>
+
+<section>
+  <h2>1. 比べ方</h2>
+  <p class="lead">流れ図で、何を入れて何を測ったかを先に見せる。</p>
+  <div class="panel">
+    <div class="flow">
+      <div class="box"><b>入力</b><small>何をいくつ（例：直すべき所を含む文章）</small><span class="big">42か所</span></div>
+      <div class="box hl"><b>試すもの</b><small>対策なし・対策A・対策B<br>モデル3種</small><span class="big">各3回</span></div>
+      <div class="box"><b>出力</b><small>直した文章</small></div>
+      <div class="box dash"><b>採点</b><small>別のエージェントが数える</small></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>2. 結果</h2>
+  <div class="sec">
+  <h3>対策ごとの直った数</h3>
+  <div class="panel">
+    <div class="point">
+      <div class="t">対策Bは、どのモデルでも対策なしより多く直せた</div>
+      <ul>
+        <li>差がいちばん大きいのは賢いモデル（107か所と45か所）</li>
+        <li>対策Aは、賢いモデルの時だけ対策なしを上回った</li>
+      </ul>
+      <div class="then">網羅した対策なら<span class="ar">➡</span>安いモデルでも効く</div>
+    </div>
+    <div class="legend"><span class="c1">モデル大</span><span class="c2">モデル中</span><span class="c3">モデル小</span><span class="sep">｜ 直った数（126か所中）</span></div>
+    <div class="bars" style="--max:126">
+      <div class="row"><div class="name">対策なし<small>短い指示だけ</small></div>
+        <div class="vals"><div class="bar c1"><i style="--v:45"></i>45</div><div class="bar c2"><i style="--v:44"></i>44</div><div class="bar c3"><i style="--v:44"></i>44</div></div></div>
+      <div class="row hl"><div class="name">対策B</div>
+        <div class="vals"><div class="bar c1"><i style="--v:107"></i>107</div><div class="bar c2"><i style="--v:84"></i>84</div><div class="bar c3"><i style="--v:65"></i>65</div></div></div>
+      <div class="row"><div class="name"><span class="badge">既製</span>対策A</div>
+        <div class="vals"><div class="bar c1"><i style="--v:63"></i>63</div><div class="bar c2"><i style="--v:51"></i>51</div><div class="bar c3"><i style="--v:50"></i>50</div></div></div>
+    </div>
+    <ul class="fine">
+      <li>分母や条件はここに小さく（例：各3回の平均、採点は別のモデル）。</li>
+    </ul>
+  </div>
+
+  </div>
+
+  <div class="sec">
+  <h3>表で並べる</h3>
+  <div class="panel">
+    <table class="t">
+      <tr><th>見るもの</th><th>対策なし</th><th>対策A</th><th>対策B</th></tr>
+      <tr><td class="k">直った数<small>126か所中</small></td><td class="num">45</td><td class="num">63</td><td class="num best">107</td></tr>
+      <tr><td class="k">1回の費用</td><td class="num">0.02ドル</td><td class="num">0.05ドル</td><td class="num">0.06ドル</td></tr>
+      <tr><td class="k">そのまま使えるか</td><td><span class="mk bad">×</span> 直しが足りない</td><td><span class="mk warn">△</span> 範囲が狭い</td><td><span class="mk ok">○</span></td></tr>
+    </table>
+  </div>
+
+  </div>
+
+  <div class="sec">
+  <h3>内訳</h3>
+  <div class="panel">
+    <p class="figcap">問い66件の内訳</p>
+    <div class="split"><span style="--v:46">解ける問い 46件</span><span class="cb" style="--v:20">解けない問い 20件</span></div>
+    <p class="figcap">直し方の例</p>
+    <div class="ex">
+      <span class="l">入力</span><span>これは効率化だけでなく、やりがいにもつながるはずです</span>
+      <span class="l">対策なし</span><span><mark>これは効率化につながるうえに、やりがいにもつながるはずです</mark></span>
+      <span class="l">対策B</span><span><mark class="good">これは作業の効率を上げ、やりがいも高めるはずです</mark></span>
+    </div>
+  </div>
+  </div>
+</section>
+
+<section>
+  <h2>3. 考察と次の手</h2>
+  <dl class="terms">
+    <dt>対策A</dt><dd>公開されている既製の手順。<b>範囲が限られる</b></dd>
+    <dt>対策B</dt><dd>今回作った手順。特徴を網羅した</dd>
+  </dl>
+  <div class="finds">
+    <div class="find good"><div class="what"><span class="chip good">データ</span>データを2種類にしても変わらない</div><span class="to">→</span><span class="res">データの問題ではない</span></div>
+    <div class="find"><div class="what"><span class="chip">モデル</span>モデルを替えても変わらない</div><span class="to">→</span><span class="res">モデルの賢さでは解決しない</span></div>
+    <div class="find bad"><div class="what"><span class="chip bad">設定</span>指示や閾値を変えても変わらない</div><span class="to">→</span><span class="res">設定では解決しない</span></div>
+  </div>
+  <div class="down">↓</div>
+  <div class="verdict">対策Bを既定にする。<br>安いモデルでも、対策なしより多く直せる。</div>
+  <div class="policy">次は、採点の基準に無い直しを数え、基準を広げる。</div>
+  <div class="cards">
+    <div class="card"><div class="n">No. 1</div><div class="t">基準を広げる</div><div class="s">採点に無い直しを拾う</div></div>
+    <div class="card"><div class="n">No. 2</div><div class="t">回数を増やす</div><div class="s">ぶれを見る</div></div>
+    <div class="card off"><div class="n">No. 3</div><div class="t">別の言語</div><div class="s">今回は扱わない</div></div>
+  </div>
+  <details class="more">
+    <summary>試した条件の組み合わせ</summary>
+    <div class="panel"><p>細かい表や全部の数字は、開け閉めの中に入れる。</p></div>
+  </details>
+  <div class="note">補足は、ここに短く。</div>
+</section>
+
+</main>
+</body>
+</html>

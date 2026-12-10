@@ -1,0 +1,117 @@
+# デザイン：標準（帯なしの白地、紺と青）。スライドの設定.yaml と同じ
+# スライドの見た目の設定（1版、2026-10-28。枠の形 header.style は2026-11-04に足した）
+# 値を変えて台本を流し直すと、全ページに効く。台本（部品）はこのファイルを読むだけで、色や大きさを中に持たない。
+# 色は6桁の16進（#は付けない）。長さはインチ。文字の大きさはpt。
+
+page:
+  width: 13.333          # 16:9
+  height: 7.5
+  margin: 0.5            # 左右の余白
+
+font:
+  face: "Meiryo UI"      # 見出しも本文も表もグラフもこの1種
+  heading_face: "Meiryo"
+
+# ── 色（役目の名前で持つ。色の名前ではないので、差し替えても意味が崩れない）
+colors:
+  base: "1B2A4A"         # 紺：表紙・中扉の地、見出しの帯、表の頭の行、目次の番号
+  accent: "2E86C1"       # 強調：帯の下の線、グラフの強調の1本、中扉の番号、強調の文字
+  accent_light: "85C1E9" # 強調の薄い版：グラフの見込み、積み上げの2番目
+  accent_pale: "EAF3FA"  # 強調の地色：強調のカード、表の強調の行
+  text: "2C3E50"         # 本文の字
+  sub: "7F8C8D"          # 脚注・補足の字、弱い項目
+  on_dark_sub: "C9D3DD"  # 紺の地の上の副題
+  muted: "B8C2CC"        # グラフの比べる相手・過去
+  muted_steps: ["95A5A6", "C8D0D7"]  # 積み上げの残りの系列（濃い→薄い）
+  pale: "F4F6F8"         # ふつうのカードの地
+  line: "D5DBE1"         # 罫線・区切りの線
+  good: "27AE60"         # 良い・達成・プラス
+  good_pale: "E9F7EF"
+  caution: "F39C12"      # 注意・気を付ける面
+  caution_pale: "FEF5E7"
+  bad: "E74C3C"          # 悪い・未達・マイナス
+  bad_pale: "FDEDEC"
+  # 区分の色：資料の中の区分（ベンチの種類・事業など）に、上から順に割り当てて全ページで固定する。3〜4まで
+  categories:
+    - { color: "2E86C1", pale: "EAF3FA" }
+    - { color: "8E44AD", pale: "F4ECF7" }
+    - { color: "5D6D7E", pale: "EEF0F2" }   # 良い（good）の緑と分ける。緑だと「良い案」に読まれた（14版、11/4）
+  # ヒートマップの段（下限の値と色）。白い字にする段の下限は heatmap_white_from
+  heatmap_steps:
+    - [0, "F4F8FB"]
+    - [10, "D4E6F4"]
+    - [20, "A9CDE9"]
+    - [30, "5DA5D9"]
+    - [38, "1F6FA8"]
+  heatmap_white_from: 30
+
+# ── カード・表の形（card：fill＝薄い地色で塗る／line＝ふつうのカードは白地に細い枠。radius：角の丸み〈インチ、0で四角〉。table_head：fill＝紺の地に白い字／light＝強調の地色に紺の字）
+shape:
+  card: fill
+  radius: 0
+  table_head: fill
+  card_head_style: plain
+
+# ── 文字の大きさ（この段だけを使う）
+sizes:
+  cover_title: 36        # 表紙の題
+  cover_sub: 18          # 表紙の副題
+  section_number: 54     # 中扉の番号
+  section_title: 32      # 中扉の章の名前
+  heading: 24            # 帯の中の見出し
+  lead: 16               # 帯の下の導入の1行
+  part_label: 11         # 帯の中の、見出しの上の章の名前
+  card_head: 16          # カードの見出し
+  body: 13               # 本文・表
+  note: 10               # 脚注・ページ番号（これより小さい字は使わない）
+  big_number: 40         # 大きな結論の数字
+
+# ── 帯と線
+header:
+  style: plain           # band＝紺の帯に白い見出し、plain＝帯なしの白地に紺の見出し（線も引かない）
+  band_height: 1.4       # 本文のページの上の帯（plain でも見出しの場所の高さ。帯なしは上を空けるので1.4、帯ありは1.0）
+  line_height: 0.05      # 帯の下の線
+  cover_line_y: 4.1      # 表紙・中扉の線の高さ
+heading_max_chars: 35    # 見出しを帯の中で1行に収める字数（24ptの時）
+cover_title_max_chars: 22  # 表紙の題の1行の字数（36ptの時）。長い題は語の切れ目で改行して2行まで
+
+# ── グラフ
+chart:
+  show_values: true      # 値を図に直接書く
+  hide_value_axis: true  # 縦の目盛りを消す（散布図は残す）
+  gridlines: false
+  bar_gap: 60            # 棒の間（%）
+  muted: grey           # 強調しない棒・線の色：grey＝灰、tint＝強調の色を地の色へ薄めた色
+  axis_line: true       # 項目の軸の線を引くか
+
+# ── 表の線の引き方（style）：grid＝全部の罫線、lines＝横の線だけ、zebra＝線なしで1行おきに地色、
+#    minimal＝頭の行は地色なしで下に太い線、ほかは薄い横の線だけ（頭の行の形 shape.table_head より先に効く）
+table:
+  style: grid
+  first_col: bold
+
+# ── アイコン：意味ごとに1つ、色も固定する。icon は react-icons の名前（md=Material、fa=Font Awesome）
+icons:
+  next:   { icon: "fa/FaRoad",        color: base,    name: "次のステップ・進め方", where: "まとめの後の「次のステップ」のページの題" }
+  point:  { icon: "md/MdLightbulb",   color: accent,  name: "要点・示唆",         where: "要点のページの題、示唆のカード" }
+  done:   { icon: "md/MdCheckCircle", color: good,    name: "達成・済み・良い",     where: "結果のカードの頭" }
+  miss:   { icon: "md/MdCancel",      color: bad,     name: "未達・失敗",          where: "結果のカードの頭" }
+  risk:   { icon: "md/MdWarning",     color: caution, name: "注意・リスク",        where: "下振れの要因、気を付けること" }
+  money:  { icon: "md/MdPayments",    color: accent,  name: "お金・費用",          where: "費用・売上の項目の頭" }
+  time:   { icon: "md/MdSchedule",    color: accent,  name: "時間・時期",          where: "期間・日程の項目の頭" }
+  people: { icon: "md/MdGroups",      color: accent,  name: "人・組織・顧客",       where: "体制・お客様の項目の頭" }
+  data:   { icon: "md/MdBarChart",    color: accent,  name: "データ・調べ",         where: "調べた結果・根拠の項目の頭" }
+icon_rules:
+  max_per_slide: 5       # 1枚に置くアイコンの数の上限
+  places: ["題の横（ページの種類）", "カードの頭（中身の種類）"]
+
+# ── 組み方の決まり（決めたこと。手引きにもそのまま載せる）
+layout_rules:
+  max_blocks_per_slide: 3      # 1枚の部品のまとまり（横に並べたカードの列は1つ）
+  cards_in_a_row: [2, 4]       # 同格の項目がこの数の間ならカードを横に並べる
+  many_items:                  # 同格の項目が5つ以上の時
+    two_rows_when: "区切りに意味がある・説明が2行ある"   # 2段（上の段を多く。7つなら上4・下3）
+    table_when: "説明が1行で足りる"                     # 表
+  steps_horizontal_max: 4      # 順番のある段がこれ以下なら横に、超えたら縦に番号の丸
+  toc_and_sections:            # 目次と中扉を入れる条件
+    min_chapters: 3

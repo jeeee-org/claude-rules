@@ -1,0 +1,19 @@
+{
+  "name": "slide-kit",
+  "private": true,
+  "description": "マークダウンからPPTXを作るスライドの型（設定・部品・スキル・道具）",
+  "scripts": {
+    "test": "node --test tools/test/*.test.js",
+    "sample": "tools/作って見る.sh スライドの設定.yaml out/見本",
+    "check-all": "node tools/組み合わせの検査.js && node tools/スキルを揃える.js --check"
+  },
+  "dependencies": {
+    "js-yaml": "4.1.0",
+    "jszip": "3.10.2",
+    "pptxgenjs": "3.12.0",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "react-icons": "5.4.0",
+    "sharp": "0.33.5"
+  }
+}

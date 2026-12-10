@@ -1,0 +1,21 @@
+# 色の組：紫。濃い紫と紫。企画・新しい取り組みの資料に
+# 当て方：node tools/色を当てる.js デザイン/<デザイン>.yaml 色/紫.yaml <出力.yaml>
+# 良い・注意・悪い・灰・字の色は持たない（デザインの値のまま）
+name: 紫
+colors:
+  base: "2A1A40"
+  accent: "7B3FA0"
+  accent_light: "B695CB"
+  accent_pale: "F2ECF6"
+  on_dark_sub: "D0CDD5"
+  categories:
+    - { color: "7B3FA0", pale: "F2ECF6" }
+    - { color: "2E86C1", pale: "EAF3F9" }
+    - { color: "5D6D7E", pale: "EEF0F2" }
+  heatmap_steps:
+    - [0, "F8F5FA"]
+    - [10, "E5D9EC"]
+    - [20, "CAB2D9"]
+    - [30, "9565B3"]
+    - [38, "7B3FA0"]
+  heatmap_white_from: 30
