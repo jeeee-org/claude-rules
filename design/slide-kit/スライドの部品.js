@@ -57,6 +57,8 @@ module.exports = function load(settingsPath) {
   pres.theme = { headFontFace: THEME.headFontFace, bodyFontFace: THEME.bodyFontFace };
   pres.author = ""; pres.company = "";
   const C = pres.SchemeColor;
+  // header.page_number: of_total＝本文のページの番号を「03 / 06」の形で（全体の枚数は finish で入れる。紙面のデザイン、12/10）
+  const OF_TOTAL = H.page_number === "of_total";
   const num = { x: W - 0.83, y: P.height - 0.45, w: 0.5, h: 0.3, fontSize: S.note, align: "right" };
 
   // 枠（レイアウト）
@@ -64,13 +66,15 @@ module.exports = function load(settingsPath) {
   const CS = H.cover_style || "dark", SPLIT = W * 0.3, FIGX = W * 0.64;
   // 表紙の形は資料ごとに cover の style で選べる（既定はデザインの cover_style）。中扉はデザインの形のまま
   //   half＝上の6割を紺、題は白、副題は下の地に／figure＝左に題、右の3分の1を紺にして結論の数字を大きく
+  // 表紙の上の細い紺の帯（light・figure）。header.cover_band: false で消す（紙面のデザイン、12/10）
+  const TOPBAND = H.cover_band === false ? [] : [{ rect: { x: 0, y: 0, w: W, h: 0.18, fill: { color: c.base } } }];
   const coverLooks = {
   //   lines は題と副題の間の横線。表紙ごとに線のある形・ない形がある（cover の line。渡さなければ題で決まる）
     dark: { bg: c.base, title: "FFFFFF", sub: c.on_dark_sub, x: 0.8, objs: [], lines: [{ rect: { x: 0, y: H.cover_line_y, w: W, h: H.line_height, fill: { color: c.accent } } }] },
-    light: { bg: PG, title: HD, sub: c.sub, x: 0.8, objs: [{ rect: { x: 0, y: 0, w: W, h: 0.18, fill: { color: c.base } } }], lines: [{ rect: { x: 0.8, y: H.cover_line_y, w: 2.4, h: H.line_height * 1.6, fill: { color: c.accent } } }] },
+    light: { bg: PG, title: HD, sub: c.sub, x: 0.8, objs: [...TOPBAND], lines: [{ rect: { x: 0.8, y: H.cover_line_y, w: 2.4, h: H.line_height * 1.6, fill: { color: c.accent } } }] },
     split: { bg: PG, title: HD, sub: c.sub, x: SPLIT + 0.6, objs: [{ rect: { x: 0, y: 0, w: SPLIT, h: P.height, fill: { color: c.base } } }, { rect: { x: SPLIT, y: 0, w: 0.08, h: P.height, fill: { color: c.accent } } }], lines: [{ rect: { x: SPLIT + 0.6, y: H.cover_line_y, w: 1.6, h: H.line_height * 1.6, fill: { color: c.accent } } }] },
     half: { bg: PG, title: "FFFFFF", sub: c.sub, x: 0.8, objs: [{ rect: { x: 0, y: 0, w: W, h: H.cover_line_y, fill: { color: c.base } } }], lines: [{ rect: { x: 0, y: H.cover_line_y, w: W, h: H.line_height * 1.6, fill: { color: c.accent } } }] },
-    figure: { bg: PG, title: HD, sub: c.sub, x: 0.8, w: FIGX - 0.8 - 0.5, objs: [{ rect: { x: 0, y: 0, w: W, h: 0.18, fill: { color: c.base } } }, { rect: { x: FIGX, y: 0, w: W - FIGX, h: P.height, fill: { color: c.base } } }], lines: [{ rect: { x: 0.8, y: H.cover_line_y, w: 2.4, h: H.line_height * 1.6, fill: { color: c.accent } } }] },
+    figure: { bg: PG, title: HD, sub: c.sub, x: 0.8, w: FIGX - 0.8 - 0.5, objs: [...TOPBAND, { rect: { x: FIGX, y: 0, w: W - FIGX, h: P.height, fill: { color: c.base } } }], lines: [{ rect: { x: 0.8, y: H.cover_line_y, w: 2.4, h: H.line_height * 1.6, fill: { color: c.accent } } }] },
   };
   const coverLook0 = coverLooks[CS] || coverLooks.dark;
   const coverLook = { ...coverLook0, objs: [...coverLook0.objs, ...coverLook0.lines] }; // 中扉は線あり
@@ -107,7 +111,7 @@ module.exports = function load(settingsPath) {
     ? [{ rect: { x: titleX - 0.2, y: titleBox(withLabel).y + 0.06, w: 0.08, h: titleBox(withLabel).h - 0.12, fill: { color: c.accent } } }]
     : H.style === "underline" ? [{ rect: { x: titleX, y: H.band_height - 0.06, w: 1.2, h: H.line_height, fill: { color: c.accent } } }]
     // rule＝見出しの下に、ページの幅いっぱいの細い罫線（罫線の色。雑誌のデザイン、11/19）
-    : H.style === "rule" ? [{ rect: { x: M, y: H.band_height - 0.05, w: CW, h: 0.012, fill: { color: H.rule_color === "accent" ? c.accent : c.line } } }] : [];
+    : H.style === "rule" && H.rule_at !== "lead" ? [{ rect: { x: M, y: H.band_height - 0.05, w: CW, h: 0.012, fill: { color: H.rule_color === "accent" ? c.accent : c.line } } }] : [];
   const contentMaster = (title, titleX, withLabel = false) => pres.defineSlideMaster({
     title, background: { color: PG }, margin: [M, M, M, M],
     objects: [
@@ -117,7 +121,7 @@ module.exports = function load(settingsPath) {
       ]),
       { placeholder: { options: { name: "title", type: "title", fontFace: HF, x: titleX, ...titleBox(withLabel), w: W - titleX - 0.4, fontSize: S.heading, bold: true, color: plain ? HD : "FFFFFF", valign: "middle", align: "left", margin: 0 }, text: "" } },
     ],
-    slideNumber: { ...num, color: c.sub },
+    ...(OF_TOTAL ? {} : { slideNumber: { ...num, color: c.sub } }),
   });
   contentMaster("CONTENT", M);
   contentMaster("CONTENT_ICON", M + 0.8); // 題の横にアイコンを置く時
@@ -147,6 +151,8 @@ module.exports = function load(settingsPath) {
     const r = RR ? T(s, runsOf(text), { x: M, y, w: CW, h: Math.max(0.45, maxL * S.lead * 1.45 / 72 + 0.05), fontSize: S.lead, lineSpacingMultiple: 1.25 })
       : T(s, /\*\*/.test(String(text)) ? runsOf(text) : text, { x: M, y, w: CW, h: 0.45, fontSize: S.lead });
     FIXED.add(s._slideObjects[s._slideObjects.length - 1]);
+    // header.rule_at: lead＝見出しの下でなく、導入の文の下にページの幅いっぱいの極細の罫線（紙面のデザイン、12/10）
+    if (H.style === "rule" && H.rule_at === "lead") { s.addShape(pres.shapes.RECTANGLE, { x: M, y: y + (RR ? Math.max(0.45, maxL * S.lead * 1.45 / 72 + 0.05) : 0.45) + 0.05, w: CW, h: 0.012, fill: { color: H.rule_color === "accent" ? c.accent : c.line }, line: { color: H.rule_color === "accent" ? c.accent : c.line, width: 0 } }); FIXED.add(s._slideObjects[s._slideObjects.length - 1]); }
     return r;
   };
   // 脚注。置き場を覚え、同じページの部品と重なったら注意（17nで、中身を詰めた資料が脚注をグラフや表の上に重ねた）
@@ -424,20 +430,25 @@ module.exports = function load(settingsPath) {
     }
     for (let i = 0; i < items.length; i++) {
       const it = items[i], cx = x + i * (cw + gap), [col, pale] = tone(it.tone);
-      panel(s, cx, y, cw, h, it.fill || pale);
+      // 頭に太い線の形（top）は、地をどれもふつうの地色にそろえ、色は線と番号だけで見分ける（12/10）
+      panel(s, cx, y, cw, h, it.fill || (CH === "top" ? c.pale : pale));
       const plainTone = !it.tone || ["plain", "muted", "base"].includes(it.tone);
-      const bandCol = plainTone ? c.base : col, onBand = CH === "band";
+      const bandCol = plainTone ? c.base : col, onBand = CH === "band", onTop = CH === "top";
+      // card_head_style: top＝カードの頭に太い色の線、その下に大きな番号（見出しの書体・線の色）と頭（紙面のデザイン、12/10）
+      if (onTop) s.addShape(pres.shapes.RECTANGLE, { x: cx, y, w: cw, h: 0.07, fill: { color: plainTone ? c.base : col }, line: { color: plainTone ? c.base : col, width: 0 } });
+      const topNum = onTop && it.number != null, topShift = onTop ? (topNum ? 0.75 : 0.12) : 0;
+      if (topNum) T(s, String(it.number), { x: cx + 0.2, y: y + 0.2, w: cw - 0.4, h: 0.6, fontSize: 28, bold: true, color: plainTone ? c.base : col, fontFace: HF, valign: "middle" });
       if (onBand) s.addShape(pres.shapes.RECTANGLE, { x: cx, y, w: cw, h: 0.75, fill: { color: bandCol }, line: { color: bandCol, width: 0 } });
       let hx = cx + 0.2;
       if (it.icon) { await iconCircle(s, ICON[it.icon], cx + 0.2, y + (onBand ? 0.125 : 0.18), 0.5, onBand ? "FFFFFF" : undefined, onBand ? bandCol : undefined); hx = cx + 0.85; }
-      else if (it.number != null) {
+      else if (it.number != null && !onTop) {
         if (onBand) { s.addShape(pres.shapes.OVAL, { x: cx + 0.2, y: y + 0.145, w: 0.46, h: 0.46, fill: { color: "FFFFFF" }, line: { color: "FFFFFF", width: 0 } }); T(s, String(it.number), { x: cx + 0.2, y: y + 0.145, w: 0.46, h: 0.46, fontSize: 14, bold: true, color: bandCol, align: "center", valign: "middle" }); }
         else numCircle(s, it.number, cx + 0.2, y + 0.2, 0.46, col, 14);
         hx = cx + 0.82;
       }
-      T(s, it.head, { x: hx, y: y + (onBand ? 0.095 : 0.15), w: cx + cw - 0.2 - hx, h: 0.56, fontSize: headSize, bold: true, color: onBand ? "FFFFFF" : col, valign: "middle" });
+      T(s, it.head, { x: hx, y: y + (onBand ? 0.095 : 0.15) + topShift, w: cx + cw - 0.2 - hx, h: 0.56, fontSize: headSize, bold: true, color: onBand ? "FFFFFF" : onTop ? c.text : col, valign: "middle" });
       if (CH === "rule") s.addShape(pres.shapes.RECTANGLE, { x: cx + 0.2, y: y + 0.78, w: 0.6, h: 0.035, fill: { color: plainTone ? c.accent : col }, line: { color: plainTone ? c.accent : col, width: 0 } });
-      let by = y + (onBand ? 0.95 : CH === "rule" ? 0.92 : 0.85);
+      let by = y + (onBand ? 0.95 : CH === "rule" ? 0.92 : 0.85) + topShift - (onTop ? 0.1 : 0);
       const tw = cw - 0.4, label = `${where()}の「${it.head}」のカード`;
       if (linesOf(it.head, headSize, cx + cw - 0.2 - hx) > 2) warn.push(`カードの頭が2行を超える見込み（短く）：${label}`);
       if (it.value) {
@@ -627,6 +638,15 @@ module.exports = function load(settingsPath) {
   async function callout(s, { label, text, tone: tn = "accent", icon, y = 5.6, h = 1.0, x = M, w = CW }) {
     const [col, pale] = tone(tn);
     place(x, y, w, y + h, "示唆の帯");
+    // shape.callout: solid＝濃い地（base の帯は見出しの色、ほかはその色）に白い字、左に強調の色の縦線。ラベルは上の行に小さく（紙面のデザイン、12/10）
+    if (SH.callout === "solid") {
+      const bg = tn === "base" || tn === "plain" ? HD : col;
+      s.addShape(pres.shapes.RECTANGLE, { x, y, w, h, fill: { color: bg }, line: { color: bg, width: 0 } });
+      s.addShape(pres.shapes.RECTANGLE, { x, y, w: 0.08, h, fill: { color: c.accent }, line: { color: c.accent, width: 0 } });
+      if (label) T(s, label, { x: x + 0.35, y: y + 0.12, w: w - 0.6, h: 0.32, fontSize: S.note + 1, bold: true, color: c.accent_light, valign: "middle" });
+      T(s, text, { x: x + 0.35, y: y + (label ? 0.42 : 0.1), w: w - 0.6, h: h - (label ? 0.52 : 0.2), fontSize: S.card_head, bold: true, color: "FFFFFF", valign: "middle" });
+      return;
+    }
     panel(s, x, y, w, h, pale);
     let tx = x + 0.2;
     if (icon) { await iconCircle(s, ICON[icon], x + 0.2, y + (h - 0.6) / 2, 0.6); tx = x + 1.0; }
@@ -857,8 +877,21 @@ module.exports = function load(settingsPath) {
   }
   // 達成率のバー（目標に対する実績・進み具合）。item：{ label, value, target, max（既定100）, unit（既定"%"）, text（右の字を替える時） }
   //   target があれば、届いた行は緑・届かない行は赤、目標の所に縦の線。target が無ければ強調の色
-  function progress(s, items, { x = M, y, w = CW, rowH = 0.75, labelW = 3.0, valueW = 2.6 } = {}) {
+  function progress(s, items, { x = M, y, w = CW, rowH = 0.75, labelW = 3.0, valueW = 2.6, above = false } = {}) {
     if (items.length > 6) warn.push(`達成率のバーが${items.length}本（6本まで）：${where()}`);
+    // above＝名前を棒の上に置き、棒は幅いっぱい、値は棒の右に大きく（item の tone の色。無ければ強調の色）。少ない本数の比べに（12/10）
+    if (above) {
+      const vw = 1.1, bw = w - vw - 0.15;
+      place(x, y, w, y + rowH * items.length, "達成率のバー");
+      items.forEach((it, i) => {
+        const yy = y + i * rowH, max = it.max ?? 100, [col] = it.tone ? tone(it.tone) : [c.accent], bh = 0.3;
+        T(s, it.label, { x, y: yy, w: bw, h: 0.3, fontSize: S.body - 1, color: c.text, valign: "bottom" });
+        const fw = Math.max(0, Math.min(1, it.value / max)) * bw;
+        if (fw > 0) s.addShape(pres.shapes.RECTANGLE, { x, y: yy + 0.36, w: fw, h: bh, fill: { color: col }, line: { color: col, width: 0 } });
+        T(s, it.text || `${it.value}${it.unit ?? "%"}`, { x: x + fw + 0.12, y: yy + 0.26, w: vw + bw - fw, h: 0.5, fontSize: S.card_head + 4, bold: true, color: col, valign: "middle", ...NF });
+      });
+      return;
+    }
     const bx = x + labelW, bw = w - labelW - valueW - 0.2;
     place(x, y, w, y + rowH * items.length, "達成率のバー");
     items.forEach((it, i) => {
@@ -1287,7 +1320,21 @@ module.exports = function load(settingsPath) {
       if (k.length > (RR.max_figures || 1)) warn.push(`報告用なのに${n}枚目に図や表が${k.length}つある（${k.join("・")}。1枚に1つ。ページを分けるか、片方を脚注・文へ）`);
     }
   }
+  // フッター：本文のページの下に極細の罫線と資料の名前（kit.footer("名前")で入れる。12/10）
+  let FOOTER = "";
+  function footer(text) { FOOTER = text; }
+  function pageMarks() {
+    const total = slideNo, pad = (n) => String(n).padStart(2, "0");
+    for (const [n, s] of Object.entries(pageOf)) {
+      if (FOOTER) {
+        s.addShape(pres.shapes.LINE, { x: M, y: P.height - 0.55, w: CW, h: 0, line: { color: c.line, width: 0.5 } });
+        T(s, FOOTER, { x: M, y: P.height - 0.48, w: CW - 2, h: 0.3, fontSize: S.note, color: c.sub, valign: "middle" });
+      }
+      if (OF_TOTAL) T(s, `${pad(n)} / ${pad(total)}`, { x: W - M - 1.6, y: P.height - 0.48, w: 1.6, h: 0.3, fontSize: S.note, color: c.sub, align: "right", valign: "middle" });
+    }
+  }
   async function finish(out) {
+    pageMarks();
     checkRepeats();
     checkTalkPages();
     checkReportPages();
@@ -1298,6 +1345,6 @@ module.exports = function load(settingsPath) {
     return out;
   }
 
-  return { cfg, pres, C, HEX, S, W, M, CW, T, lead, note, B, box, card, numCircle, arrow, TH, TD, tableOpts, heatShade, heatWhite, chartBase, ICON, iconCircle, allowManyIcons, cover, content, toc, chapter, part, finish, notes,
+  return { cfg, pres, C, HEX, S, W, M, CW, T, lead, note, B, box, card, numCircle, arrow, TH, TD, tableOpts, heatShade, heatWhite, chartBase, ICON, iconCircle, allowManyIcons, cover, content, toc, chapter, part, finish, notes, footer,
     AREA, split, tone, cardsRow, iconList, qa, statement, bigNumbers, kpiTiles, stepsRow, stepsColumn, twoRows, callout, table, bar, bars, stacked, line, donut, scatter, compare, progress, asks, pairs, sources, gantt, timeline, waterfall, notesColumn, flow, orgTree, closing, marksTable, legend, textColumns };
 };

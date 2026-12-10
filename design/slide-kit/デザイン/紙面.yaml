@@ -50,11 +50,11 @@ colors:
 
 # ── カード・表の形（card：fill＝薄い地色で塗る／line＝ふつうのカードは白地に細い枠。radius：角の丸み〈インチ、0で四角〉。table_head：fill＝紺の地に白い字／light＝強調の地色に紺の字）
 shape:
-  card: line
+  card: fill               # カードは薄い地色（サンドリネン）で塗る
   radius: 0
   table_head: light       # 表の頭は強調の地色に濃い字（黒い帯にしない。細い罫線の表に）
-  card_head_style: rule    # カードの頭の下に短い線
-  tone_fill: none          # カードは地を塗らず細い線で区切る。良い・悪いも字と線の色だけ（11/19に足した選び肢）
+  card_head_style: top     # カードの頭に太い色の線と大きな番号（12/10に足した形）
+  callout: solid           # 決めてほしいこと・示唆の帯は、濃い地に白い字と左の強調の縦線（12/10）
   gap: 0.45                # 横に並べるカード・タイルの間（既定0.23。余白を多めに）
 
 # ── 文字の大きさ（この段だけを使う）
@@ -63,23 +63,26 @@ sizes:
   cover_sub: 18          # 表紙の副題
   section_number: 54     # 中扉の番号
   section_title: 32      # 中扉の章の名前
-  heading: 28            # 見出し（大きく。明朝）
+  heading: 30            # 見出し（大きく。明朝）
   lead: 16               # 帯の下の導入の1行
-  part_label: 11         # 帯の中の、見出しの上の章の名前
-  card_head: 16          # カードの見出し
-  body: 13               # 本文・表
+  part_label: 12         # 帯の中の、見出しの上の章の名前
+  card_head: 17          # カードの見出し
+  body: 14               # 本文・表
   note: 10               # 脚注・ページ番号（これより小さい字は使わない）
   big_number: 44         # 大きな結論の数字
 
 # ── 帯と線
 header:
   style: rule            # rule＝帯なしの地に見出し、見出しの下にページの幅いっぱいの細い罫線（11/19に足した形）
-  rule_color: accent     # 罫線の色を強調の色に（強調の色は見出しの罫線と大きな数字に絞る）
+  rule_color: line       # 罫線はウォームグレーの極細
+  rule_at: lead          # 罫線は導入の文の下（見出しと導入を1つのまとまりにする。12/10）
+  page_number: of_total  # 本文のページの番号を「03 / 06」の形で（12/10）
+  cover_band: false      # 表紙の上の紺の帯を出さない（12/10）
   band_height: 1.4       # 本文のページの上の帯（plain でも見出しの場所の高さ。帯なしは上を空けるので1.4、帯ありは1.0）
   line_height: 0.05      # 帯の下の線
   cover_line_y: 4.1      # 表紙・中扉の線の高さ
   cover_style: light # 表紙・中扉：地の色に題と細い線（白地のまま）
-heading_max_chars: 30    # 見出しを1行に収める字数（28ptの時）
+heading_max_chars: 28    # 見出しを1行に収める字数（30ptの時）
 cover_title_max_chars: 22  # 表紙の題の1行の字数（36ptの時）。長い題は語の切れ目で改行して2行まで
 
 # ── グラフ

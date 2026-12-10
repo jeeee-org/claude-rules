@@ -60,11 +60,15 @@ function check(cfg, { iconExists } = {}) {
   if (SH.shadow !== undefined && typeof SH.shadow !== "boolean") errors.push(`shape.shadowは true か false：${SH.shadow}`);
   if (SH.radius !== undefined && !(typeof SH.radius === "number" && SH.radius >= 0 && SH.radius <= 0.3)) errors.push(`shape.radiusは0〜0.3の数（インチ）：${SH.radius}`);
   if (SH.table_head !== undefined && !["fill", "light", "pale"].includes(SH.table_head)) errors.push(`shape.table_headは fill・light・pale のどれか：${SH.table_head}`);
-  if (SH.card_head_style !== undefined && !["plain", "band", "rule"].includes(SH.card_head_style)) errors.push(`shape.card_head_styleは plain・band・rule のどれか：${SH.card_head_style}`);
+  if (SH.card_head_style !== undefined && !["plain", "band", "rule", "top"].includes(SH.card_head_style)) errors.push(`shape.card_head_styleは plain・band・rule・top のどれか：${SH.card_head_style}`);
+  if (SH.callout !== undefined && !["panel", "solid"].includes(SH.callout)) errors.push(`shape.calloutは panel・solid のどちらか：${SH.callout}`);
   if (cfg?.table?.first_col !== undefined && !["bold", "shade"].includes(cfg.table.first_col)) errors.push(`table.first_colは bold か shade：${cfg.table.first_col}`);
   if (cfg?.header?.style !== undefined && !["band", "plain", "bar", "underline", "rule"].includes(cfg.header.style)) errors.push(`header.styleは band・plain・bar・underline・rule のどれか：${cfg.header.style}`);
   if (SH.tone_fill !== undefined && !["tone", "pale", "none"].includes(SH.tone_fill)) errors.push(`shape.tone_fillは tone・pale・none のどれか：${SH.tone_fill}`);
   if (SH.gap !== undefined && !(typeof SH.gap === "number" && SH.gap >= 0.1 && SH.gap <= 0.8)) errors.push(`shape.gapは0.1〜0.8の数（インチ）：${SH.gap}`);
+  if (cfg?.header?.rule_at !== undefined && !["heading", "lead"].includes(cfg.header.rule_at)) errors.push(`header.rule_atは heading・lead のどちらか：${cfg.header.rule_at}`);
+  if (cfg?.header?.page_number !== undefined && !["number", "of_total"].includes(cfg.header.page_number)) errors.push(`header.page_numberは number・of_total のどちらか：${cfg.header.page_number}`);
+  if (cfg?.header?.cover_band !== undefined && typeof cfg.header.cover_band !== "boolean") errors.push(`header.cover_bandは true・false：${cfg.header.cover_band}`);
   if (cfg?.header?.rule_color !== undefined && !["accent", "line"].includes(cfg.header.rule_color)) errors.push(`header.rule_colorは accent・line のどちらか：${cfg.header.rule_color}`);
   if (cfg?.header?.number !== undefined && !["none", "part", "page"].includes(cfg.header.number)) errors.push(`header.numberは none・part・page のどれか：${cfg.header.number}`);
   if (cfg?.table?.style !== undefined && !["grid", "lines", "zebra", "minimal"].includes(cfg.table.style)) errors.push(`table.styleは grid・lines・zebra・minimal のどれか：${cfg.table.style}`);
