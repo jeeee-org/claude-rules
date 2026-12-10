@@ -23,6 +23,8 @@ module.exports = function load(settingsPath) {
   const c = cfg.colors, S = cfg.sizes, P = cfg.page, H = cfg.header;
   // 地の色（page：本文のページの地、既定は白）と見出しの字の色（heading：既定は紺）。濃い地のデザインで替える
   const PG = c.page || "FFFFFF", HD = c.heading || c.base;
+  // 地が濃いか（明るさ0.35未満）。濃い地では、紺など地に沈む色を別の色に替える所がある（12/10）
+  const DARK_PAGE = (([r, g, b]) => 0.299 * r + 0.587 * g + 0.114 * b)([0, 2, 4].map((i) => parseInt(PG.slice(i, i + 2), 16) / 255)) < 0.35;
   // 見せ方「話す用」の数の決まり（tools/見せ方を当てる.js が足す）。無ければ今のまま（読ませる用）
   const TR = cfg.talk_rules || null;
   // 見せ方「報告用」の決まり（tools/見せ方を当てる.js が足す。11/27）。無ければ今のまま
@@ -437,9 +439,11 @@ module.exports = function load(settingsPath) {
       const plainTone = !it.tone || ["plain", "muted", "base"].includes(it.tone);
       const bandCol = plainTone ? c.base : col, onBand = CH === "band", onTop = CH === "top";
       // card_head_style: top＝カードの頭に太い色の線、その下に大きな番号（見出しの書体・線の色）と頭（紙面のデザイン、12/10）
-      if (onTop) s.addShape(pres.shapes.RECTANGLE, { x: cx, y, w: cw, h: 0.07, fill: { color: plainTone ? c.base : col }, line: { color: plainTone ? c.base : col, width: 0 } });
+      // 濃い地のデザインでは紺の線と番号が地に沈むので、ふつうのカードは比べる相手の色（muted）にする（夜光、12/10）
+      const topCol = plainTone ? (DARK_PAGE ? c.muted : c.base) : col;
+      if (onTop) s.addShape(pres.shapes.RECTANGLE, { x: cx, y, w: cw, h: 0.07, fill: { color: topCol }, line: { color: topCol, width: 0 } });
       const topNum = onTop && it.number != null, topShift = onTop ? (topNum ? 0.75 : 0.12) : 0;
-      if (topNum) T(s, String(it.number), { x: cx + 0.2, y: y + 0.2, w: cw - 0.4, h: 0.6, fontSize: 28, bold: true, color: plainTone ? c.base : col, fontFace: HF, valign: "middle" });
+      if (topNum) T(s, String(it.number), { x: cx + 0.2, y: y + 0.2, w: cw - 0.4, h: 0.6, fontSize: 28, bold: true, color: topCol, fontFace: HF, valign: "middle" });
       if (onBand) s.addShape(pres.shapes.RECTANGLE, { x: cx, y, w: cw, h: 0.75, fill: { color: bandCol }, line: { color: bandCol, width: 0 } });
       let hx = cx + 0.2;
       if (it.icon) { await iconCircle(s, ICON[it.icon], cx + 0.2, y + (onBand ? 0.125 : 0.18), 0.5, onBand ? "FFFFFF" : undefined, onBand ? bandCol : undefined); hx = cx + 0.85; }
@@ -642,7 +646,7 @@ module.exports = function load(settingsPath) {
     place(x, y, w, y + h, "示唆の帯");
     // shape.callout: solid＝濃い地（base の帯は見出しの色、ほかはその色）に白い字、左に強調の色の縦線。ラベルは上の行に小さく（紙面のデザイン、12/10）
     if (SH.callout === "solid") {
-      const bg = tn === "base" || tn === "plain" ? HD : col;
+      const bg = tn === "base" || tn === "plain" ? c.base : col;
       s.addShape(pres.shapes.RECTANGLE, { x, y, w, h, fill: { color: bg }, line: { color: bg, width: 0 } });
       s.addShape(pres.shapes.RECTANGLE, { x, y, w: 0.08, h, fill: { color: c.accent }, line: { color: c.accent, width: 0 } });
       if (label) T(s, label, { x: x + 0.35, y: y + 0.12, w: w - 0.6, h: 0.32, fontSize: S.note + 1, bold: true, color: c.accent_light, valign: "middle" });
@@ -1337,6 +1341,21 @@ module.exports = function load(settingsPath) {
       if (k.length > (RR.max_figures || 1)) warn.push(`報告用なのに${n}枚目に図や表が${k.length}つある（${k.join("・")}。1枚に1つ。ページを分けるか、片方を脚注・文へ）`);
     }
   }
+  // 画像と重ねる形（12/10）：背景の画像・写真の上の半透明の面・光る字
+  //   background(s, "表紙.jpg")：画像を、そのページの背景に（相対の名前は環境変数 SLIDE_IMAGES のフォルダから。無ければ注意）
+  //   veil(s, { x, y, w, h, transparency })：写真の上の字を読ませる半透明の面（既定は全面・濃い色・透明度40）
+  //   GLOW：大きな数字や題を、強調の色でにじませる文字の光彩（T の glow に渡す）
+  const IMG_DIR = process.env.SLIDE_IMAGES || "";
+  function background(s, file) {
+    const p = path.isAbsolute(file) ? file : path.join(IMG_DIR, file);
+    if (fs.existsSync(p)) s.background = { path: p };
+    else warn.push(`背景の画像が無い（SLIDE_IMAGES か名前を見直す）：${p}`);
+  }
+  function veil(s, { x = 0, y = 0, w = W, h = P.height, transparency = 40, color } = {}) {
+    const col = color || (PG === "FFFFFF" ? "FFFFFF" : "050C1C");
+    s.addShape(pres.shapes.RECTANGLE, { x, y, w, h, fill: { color: col, transparency }, line: { color: col, transparency: 100 } });
+  }
+  const GLOW = { size: 12, opacity: 0.45, color: c.accent };
   // フッター：本文のページの下に極細の罫線と資料の名前（kit.footer("名前")で入れる。12/10）
   let FOOTER = "";
   function footer(text) { FOOTER = text; }
@@ -1362,6 +1381,6 @@ module.exports = function load(settingsPath) {
     return out;
   }
 
-  return { cfg, pres, C, HEX, S, W, M, CW, T, lead, note, B, box, card, numCircle, arrow, TH, TD, tableOpts, heatShade, heatWhite, chartBase, ICON, iconCircle, allowManyIcons, cover, content, toc, chapter, part, finish, notes, footer,
+  return { cfg, pres, C, HEX, S, W, M, CW, T, lead, note, B, box, card, numCircle, arrow, TH, TD, tableOpts, heatShade, heatWhite, chartBase, ICON, iconCircle, allowManyIcons, cover, content, toc, chapter, part, finish, notes, footer, background, veil, GLOW,
     AREA, split, tone, cardsRow, iconList, qa, statement, bigNumbers, kpiTiles, stepsRow, stepsColumn, twoRows, callout, table, bar, bars, stacked, line, donut, scatter, compare, progress, asks, pairs, sources, gantt, timeline, waterfall, notesColumn, flow, orgTree, closing, marksTable, legend, textColumns };
 };

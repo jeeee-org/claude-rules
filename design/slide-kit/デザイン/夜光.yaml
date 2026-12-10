@@ -51,7 +51,8 @@ shape:
   card: fill
   radius: 0.08
   table_head: none        # 頭の行は塗らず白い太字（12/10）
-  card_head_style: rule
+  card_head_style: top     # 頭に太い色の線と大きな番号（12/10）
+  callout: solid           # 決めてほしいことの帯は濃い地に白い字（12/10）
 
 # ── 文字の大きさ（この段だけを使う）
 sizes:
