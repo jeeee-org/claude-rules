@@ -1,0 +1,21 @@
+# 色の組：若草。深いオリーブの地と落ち着いた若草色。緑寄りの報告資料に
+# 当て方：node tools/色を当てる.js デザイン/<デザイン>.yaml 色/若草.yaml <出力.yaml>
+# 良い・注意・悪い・灰・字の色は持たない（デザインの値のまま）
+name: 若草
+colors:
+  base: "3D4F17"
+  accent: "6B8E23"
+  accent_light: "AEC186"
+  accent_pale: "F0F4E9"
+  on_dark_sub: "D4D8CC"
+  categories:
+    - { color: "6B8E23", pale: "F0F4E9" }
+    - { color: "8E44AD", pale: "F4ECF7" }
+    - { color: "5D6D7E", pale: "EEF0F2" }
+  heatmap_steps:
+    - [0, "F8F9F4"]
+    - [10, "E1E8D3"]
+    - [20, "C4D2A7"]
+    - [30, "89A54F"]
+    - [38, "55711C"]
+  heatmap_white_from: 30
