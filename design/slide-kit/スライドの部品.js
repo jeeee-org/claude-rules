@@ -213,6 +213,8 @@ module.exports = function load(settingsPath) {
   const BODY_BORDER = { lines: [ln(0.75, c.line), NONE, ln(0.75, c.line), NONE], zebra: [NONE, NONE, NONE, NONE], minimal: [NONE, NONE, ln(0.5, c.line), NONE] }[TS] || ln(0.75, c.line);
   const TH = (t, o = {}) => (TS === "minimal"
     ? { text: t, options: { bold: true, color: HD, align: "center", valign: "middle", border: [NONE, NONE, ln(1.75, HD), NONE], ...o } }
+    // table_head: none＝頭の行は地を塗らず、見出しの色の太字（濃い地の上の格子の表。12/10）
+    : SH.table_head === "none" ? { text: t, options: { bold: true, color: HD, align: "center", valign: "middle", ...o } }
     : { text: t, options: { bold: true, color: ["light", "pale"].includes(SH.table_head) ? HD : "FFFFFF", fill: { color: SH.table_head === "light" ? c.accent_pale : SH.table_head === "pale" ? c.pale : c.base }, align: "center", valign: "middle", ...o } });
   const TD = (t, o = {}) => ({ text: t, options: { color: c.text, valign: "middle", ...o } });
   const tableOpts = (x, y, w, colW, o = {}) => ({ x, y, w, colW, fontSize: S.body, fontFace: cfg.font.face, border: BODY_BORDER, margin: [0.05, 0.1, 0.05, 0.1], rowH: 0.45, ...o });
@@ -663,7 +665,9 @@ module.exports = function load(settingsPath) {
       const o = typeof v === "object" && v !== null ? v : { text: String(v) };
       const opt = { align: o.align || (numberCols.includes(ci) ? "right" : "left"), bold: o.bold ?? (ci === 0 || highlightCols.includes(ci)) };
       if (o.tone) { opt.color = tone(o.tone)[0]; opt.bold = true; }
-      if (highlightRows.includes(r) || highlightCols.includes(ci)) opt.fill = { color: c.accent_pale };
+      // table.highlight: text＝強調の行・列は地を塗らず、字を強調の色の太字に（12/10）
+      if ((highlightRows.includes(r) || highlightCols.includes(ci)) && cfg.table?.highlight === "text") { opt.color = c.accent; opt.bold = true; }
+      else if (highlightRows.includes(r) || highlightCols.includes(ci)) opt.fill = { color: c.accent_pale };
       else if (FC === "shade" && ci === 0) opt.fill = { color: c.pale };
       else if (TS === "zebra" && r % 2 === 1) opt.fill = { color: c.pale };
       return TD(o.text, opt);
@@ -671,6 +675,7 @@ module.exports = function load(settingsPath) {
     if (highlightCols.length > 1) warn.push(`表の強調の列が${highlightCols.length}つ（1つまで）：${where()}`);
     const headCell = (h, ci) => (!highlightCols.includes(ci) ? TH(h)
       : TS === "minimal" ? TH(h, { color: c.accent, border: [NONE, NONE, ln(1.75, c.accent), NONE] })
+      : cfg.table?.highlight === "text" ? TH(h, { color: c.accent })
       : TH(h, { color: "FFFFFF", fill: { color: c.accent } }));
     if (!asKind) tableHeads[slideNo] = header.join("｜");
     if (colW && Math.abs(colW.reduce((a, b) => a + b, 0) - w) > 0.05) warn.push(`表の列の幅の合計（${colW.reduce((a, b) => a + b, 0).toFixed(2)}）が表の幅（${w.toFixed(2)}）と合わない：${where()}`);
@@ -751,8 +756,20 @@ module.exports = function load(settingsPath) {
     });
   }
   // ドーナツ（構成比。合計を1つの輪に、6つまで）。highlight の番号だけ強調の色、ほかは灰の段。真ん中に合計などの大きな字、右に凡例と割合
-  function donut(s, { items, highlight = [0], center, x = M, y, w, h, title, unit = "" }) {
-    if (title) { T(s, title, { x, y, w, h: 0.35, bold: true }); y += 0.45; h -= 0.45; }
+  function donut(s, { items, highlight = [0], center, x = M, y, w, h, title, unit = "", ring = false }) {
+    if (title) { T(s, title, { x, y, w, h: 0.35, bold: true, ...(ring ? { align: "center" } : {}) }); y += 0.45; h -= 0.45; }
+    // ring＝強調の1つだけを強調の色の弧にし、残りは線の色の輪。凡例は置かず、真ん中に大きな値と名前（割合が1つの時。12/10）
+    if (ring) {
+      const d = Math.min(h, w), cx = x + (w - d) / 2, cy = y + (h - d) / 2;
+      place(x, y, w, y + h, "ドーナツ");
+      s.addChart(pres.charts.DOUGHNUT, [{ name: title || "内訳", labels: items.map((it) => it.label), values: items.map((it) => it.value) }], {
+        x: cx, y: cy, w: d, h: d, holeSize: 82, chartColors: items.map((_, i) => (highlight.includes(i) ? c.accent : c.line)), showLegend: false, showValue: false, showPercent: false, showLabel: false,
+        dataBorder: { pt: 0, color: PG }, firstSliceAng: 0,
+      });
+      if (center) T(s, [{ text: String(center.value), options: { fontSize: Math.round(d * 9), bold: true, color: c.accent, breakLine: true } }, { text: center.label || "", options: { fontSize: S.body, bold: true, color: HD } }],
+        { x: cx + d * 0.18, y: cy + d * 0.25, w: d * 0.64, h: d * 0.5, align: "center", valign: "middle" });
+      return;
+    }
     if (items.length > 6) warn.push(`ドーナツが${items.length}つに分かれる（6つまで。小さいものは「その他」にまとめる）：${where()}`);
     const greys = [MUTED, ...MUTED_STEPS, c.line, mixHex(c.muted, PG, 0.5)];
     let g = 0;

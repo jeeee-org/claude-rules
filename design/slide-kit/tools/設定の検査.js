@@ -59,7 +59,8 @@ function check(cfg, { iconExists } = {}) {
   if (SH.card !== undefined && !["fill", "line", "bar"].includes(SH.card)) errors.push(`shape.cardは fill・line・bar のどれか：${SH.card}`);
   if (SH.shadow !== undefined && typeof SH.shadow !== "boolean") errors.push(`shape.shadowは true か false：${SH.shadow}`);
   if (SH.radius !== undefined && !(typeof SH.radius === "number" && SH.radius >= 0 && SH.radius <= 0.3)) errors.push(`shape.radiusは0〜0.3の数（インチ）：${SH.radius}`);
-  if (SH.table_head !== undefined && !["fill", "light", "pale"].includes(SH.table_head)) errors.push(`shape.table_headは fill・light・pale のどれか：${SH.table_head}`);
+  if (SH.table_head !== undefined && !["fill", "light", "pale", "none"].includes(SH.table_head)) errors.push(`shape.table_headは fill・light・pale・none のどれか：${SH.table_head}`);
+  if (cfg?.table?.highlight !== undefined && !["fill", "text"].includes(cfg.table.highlight)) errors.push(`table.highlightは fill・text のどちらか：${cfg.table.highlight}`);
   if (SH.card_head_style !== undefined && !["plain", "band", "rule", "top"].includes(SH.card_head_style)) errors.push(`shape.card_head_styleは plain・band・rule・top のどれか：${SH.card_head_style}`);
   if (SH.callout !== undefined && !["panel", "solid"].includes(SH.callout)) errors.push(`shape.calloutは panel・solid のどちらか：${SH.callout}`);
   if (cfg?.table?.first_col !== undefined && !["bold", "shade"].includes(cfg.table.first_col)) errors.push(`table.first_colは bold か shade：${cfg.table.first_col}`);
