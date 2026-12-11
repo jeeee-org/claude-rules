@@ -46,6 +46,9 @@ class Words(unittest.TestCase):
     def test_single_kanji_in_compound_is_skipped(self):
         self.assertEqual(words("出版の予定と型番、大型の箱根の旅、データ型。"), [])
 
+    def test_single_kanji_after_ascii_is_skipped(self):
+        self.assertEqual(words("AI版のテスト、Web版、A型、第2版、3段。"), [])
+
     def test_phrases(self):
         self.assertIn("することができ", words("設定することができます。"))
         self.assertIn("いかがでしたか", words("いかがでしたか。"))
@@ -54,6 +57,8 @@ class Words(unittest.TestCase):
         self.assertEqual(words("お知らせの欄を見る。"), [])
         self.assertIn("知らせ", words("完了の知らせを送る。"))
         self.assertEqual(words("お試しください。"), [])
+        self.assertEqual(words("一通り試しました。"), [])
+        self.assertIn("試し", words("試しの台本を作る。"))
 
     def test_inline_code_and_code_block_skipped(self):
         self.assertEqual(words("`版`を見る\n```\n型 の 箱\n```\n"), [])

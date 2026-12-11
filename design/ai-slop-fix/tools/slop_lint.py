@@ -30,7 +30,8 @@ def load_table(path: Path) -> list[dict]:
             ch = pat[2:]
             if len(ch) != 1:
                 raise ValueError(f"{path.name}:{n}: 「単:」の後は1字")
-            pat = rf"(?<!{KANJI_KANA}){re.escape(ch)}(?!{KANJI_KANA})"
+            # 前に英数字が付く物（AI版・Web版・A型・第2版・3段）は普通の言い方なので当てない
+            pat = rf"(?<!{KANJI_KANA})(?<![A-Za-z0-9]){re.escape(ch)}(?!{KANJI_KANA})"
         try:
             rx = re.compile(pat)
             ex = re.compile(excl) if excl else None
